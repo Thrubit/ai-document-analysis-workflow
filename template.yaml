@@ -1,0 +1,66 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Thrubit AI Document Analysis Workflow Sample
+
+Resources:
+  IngestDocumentFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: lambdas/
+      Handler: ingest-document.handler
+      Runtime: nodejs18.x
+      Timeout: 10
+
+  ExtractTextFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: lambdas/
+      Handler: extract-text.handler
+      Runtime: nodejs18.x
+      Timeout: 15
+
+  StoreAnalysisFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: lambdas/
+      Handler: store-analysis.handler
+      Runtime: nodejs18.x
+      Timeout: 10
+
+  NotifyAnalysisCompleteFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: lambdas/
+      Handler: notify-analysis-complete.handler
+      Runtime: nodejs18.x
+      Timeout: 10
+
+  DocumentAnalysisPipeline:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      Name: DocumentAnalysisPipeline
+      Description: Ingests a document, extracts text, generates a Bedrock-powered summary and topic classification, stores results, and notifies stakeholders.
+      DefinitionUri: statemachines/document-analysis-pipeline.asl.json
+      DefinitionSubstitutions:
+        IngestDocumentFunctionArn: !GetAtt IngestDocumentFunction.Arn
+        ExtractTextFunctionArn: !GetAtt ExtractTextFunction.Arn
+        StoreAnalysisFunctionArn: !GetAtt StoreAnalysisFunction.Arn
+        NotifyAnalysisCompleteFunctionArn: !GetAtt NotifyAnalysisCompleteFunction.Arn
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource: "*"
+
+  ExpressSentimentAnalysis:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      Name: ExpressSentimentAnalysis
+      Type: EXPRESS
+      Description: Express workflow for rapid sentiment and tone analysis using Amazon Bedrock Claude.
+      DefinitionUri: statemachines/express-sentiment-analysis.asl.json
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource: "*"

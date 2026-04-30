@@ -1,0 +1,12 @@
+{
+  "documentId": "doc-2026-001",
+  "documentType": "PDF",
+  "source": "S3_UPLOAD",
+  "submittedBy": "user@example.com",
+  "metadata": {
+    "title": "Q1 2026 Business Review",
+    "department": "Finance",
+    "confidentiality": "INTERNAL",
+    "tags": ["quarterly", "finance", "review"]
+  }
+}
